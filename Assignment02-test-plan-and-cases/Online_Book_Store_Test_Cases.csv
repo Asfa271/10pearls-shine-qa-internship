@@ -1,0 +1,129 @@
+﻿Test Case ID,Test Scenario,Suite,Priority,Test Type,Requirement,Preconditions,Test Steps,Expected Result,Status,Actual Result / Remarks
+TC-REG-01,Register with valid details,User Registration,High,Smoke; Regression; Automation Candidate,FR-01 / AC-01,Email ali@test.com is not registered,"1. Open the Register page
+2. Enter Full Name 'Ali Khan', Email 'ali@test.com', Password 'Book1234'
+3. Click 'Create Account'","Account is created, success message is shown and a verification email is sent to ali@test.com",Pass,As expected
+TC-REG-02,Register with an already registered email,User Registration,High,Regression; Negative; Automation Candidate,FR-01 / AC-02,Email ali@test.com already exists,"1. Open the Register page
+2. Enter valid name and password with Email 'ali@test.com'
+3. Click 'Create Account'",Error 'This email is already registered' is shown and no new account is created,Pass,As expected
+TC-REG-03,Password with 7 characters (below minimum),User Registration,High,Regression; Negative; Automation Candidate,FR-01,None,"1. Open the Register page
+2. Enter valid name and email, Password 'Book123' (7 chars)
+3. Click 'Create Account'",Error 'Password must be at least 8 characters with one letter and one number'; account not created,Fail,Defect: account created with 7-character password; minimum length not enforced
+TC-REG-04,Password with letters only,User Registration,Medium,Regression; Negative; Automation Candidate,FR-01,None,"1. Open the Register page
+2. Enter valid name and email, Password 'Bookbook'
+3. Click 'Create Account'",Error that password needs at least one number; account not created,Pass,As expected
+TC-REG-05,Invalid email format and blank fields,User Registration,Medium,Regression; Negative; Automation Candidate,FR-01,None,"1. Open the Register page
+2. Enter Email 'ali.test.com' and leave Full Name blank
+3. Click 'Create Account'",Field errors 'Enter a valid email' and 'Full name is required'; form not submitted,Pass,As expected
+TC-LOG-01,Login with valid credentials,Login & Authentication,High,Smoke; Regression; Automation Candidate,FR-02 / AC-03,Verified account ali@test.com / Book1234 exists,"1. Open the Login page
+2. Enter Email 'ali@test.com' and Password 'Book1234'
+3. Click 'Login'",User is redirected to the homepage and the user's name appears in the header,Pass,As expected
+TC-LOG-02,Login with wrong password,Login & Authentication,High,Regression; Negative; Automation Candidate,FR-02 / AC-04,Verified account exists,"1. Open the Login page
+2. Enter Email 'ali@test.com' and Password 'Wrong999'
+3. Click 'Login'",Error 'Invalid email or password'; user stays on the Login page,Pass,As expected
+TC-LOG-03,Account locks after 5 failed attempts,Login & Authentication,High,Regression; Negative; Automation Candidate,FR-02 / AC-06,Verified account exists; no recent failed attempts,"1. Enter a wrong password 4 times and confirm login is still allowed
+2. Enter a wrong password a 5th time
+3. Try to log in with the correct password",After the 5th failure the account is locked for 15 minutes and a lock message is shown; correct password is refused until the lock ends,Fail,Defect: account not locked after 5th failure; 6th attempt with correct password logs in
+TC-LOG-04,Logout ends the session,Login & Authentication,High,Smoke; Regression; Automation Candidate,FR-02,User is logged in,"1. Click the account menu
+2. Click 'Logout'
+3. Press the browser Back button","User is logged out, header shows 'Login', and protected pages are not accessible after pressing Back",Pass,As expected
+TC-LOG-05,Login with unregistered email and empty fields,Login & Authentication,Medium,Regression; Negative,FR-02 / NFR-04,None,"1. Open the Login page
+2. Click 'Login' with both fields empty
+3. Enter Email 'nobody@test.com' and any password, click 'Login'",Required-field errors on empty submit; generic 'Invalid email or password' for unregistered email (does not reveal whether the email exists),Pass,As expected
+TC-PWD-01,Reset password with valid link,Password Reset,Medium,Regression; Automation Candidate,FR-03 / AC-05,Verified account exists,"1. Click 'Forgot Password' on the Login page
+2. Enter 'ali@test.com' and submit
+3. Open the reset link from the email within 30 minutes
+4. Enter new password 'Novel5678' and confirm",Password is changed; user can log in with 'Novel5678' and not with the old password,Blocked,Blocked: reset email not delivered in test environment (email service not configured)
+TC-PWD-02,Reset link used after 30 minutes,Password Reset,Medium,Regression; Negative,FR-03,A reset link was requested 31 minutes ago,"1. Open the expired reset link
+2. Try to set a new password",Message 'This link has expired' is shown and the password is not changed,Blocked,Blocked: depends on TC-PWD-01 (reset email not delivered)
+TC-PWD-03,Reset requested for unregistered email,Password Reset,Low,Negative,FR-03,None,"1. Click 'Forgot Password'
+2. Enter 'nobody@test.com' and submit","Same neutral message as for a registered email (e.g. 'If this email exists, a link has been sent'); no email sent",Pass,As expected
+TC-BRW-01,Browse books by category,Browse Catalogue,High,Smoke; Regression; Automation Candidate,FR-04 / AC-10,Catalogue has books in 'Fiction',"1. Open the homepage
+2. Click the 'Fiction' category","Only Fiction books are listed, each with cover, title, author and price",Pass,As expected
+TC-BRW-02,Pagination shows 20 books per page,Browse Catalogue,Medium,Regression; Automation Candidate,FR-04,Category has more than 20 books,"1. Open a category with 45 books
+2. Count books on page 1
+3. Click 'Next' and then page 3","Page 1 and 2 show 20 books each, page 3 shows 5; no duplicates across pages",Pass,As expected
+TC-BRW-03,Sort by price low to high,Browse Catalogue,Medium,Regression; Automation Candidate,FR-04,Category has books with different prices,"1. Open a category
+2. Select sort 'Price: Low to High'",Books are listed in ascending price order,Fail,Defect: sorting applies only to page 1; page 2 starts with a lower price than end of page 1
+TC-SRC-01,Search by exact title,Search & Filter,High,Smoke; Regression; Automation Candidate,FR-05 / AC-07,Book 'Atomic Habits' exists,"1. Type 'Atomic Habits' in the search bar
+2. Press Enter","Matching book is shown with cover, title, author and price; results load within 2 seconds",Pass,As expected
+TC-SRC-02,"Partial, case-insensitive search by author",Search & Filter,High,Regression; Automation Candidate,FR-05 / AC-08,Books by 'James Clear' exist,"1. Type 'james cl' in the search bar
+2. Press Enter",All books by James Clear are listed,Pass,As expected
+TC-SRC-03,Search by ISBN,Search & Filter,Medium,Regression; Automation Candidate,FR-05,Book with ISBN 9780735211292 exists,"1. Type '9780735211292' in the search bar
+2. Press Enter",Exactly the matching book is returned,Pass,As expected
+TC-SRC-04,Search with no matching results,Search & Filter,Medium,Regression; Negative,FR-05 / AC-09,None,"1. Type 'xyzabc123' in the search bar
+2. Press Enter",Message 'No results found' is shown with suggested popular books,Pass,As expected
+TC-SRC-05,Search field rejects script and SQL input,Search & Filter,High,Regression; Negative,FR-05 / NFR-04,None,"1. Enter <script>alert(1)</script> in search and press Enter
+2. Enter ' OR '1'='1 in search and press Enter","Input is treated as plain text; no script runs, no database error and no unexpected data is shown",Pass,As expected
+TC-SRC-06,Filter by price range and format,Search & Filter,Medium,Regression; Automation Candidate,FR-06 / AC-11,Search results contain mixed formats and prices,"1. Search 'history'
+2. Set price range 500 to 1500
+3. Select format 'Paperback'",Only paperback books priced 500–1500 are shown; result count updates,Pass,As expected
+TC-SRC-07,Invalid price range (min greater than max),Search & Filter,Medium,Regression; Negative; Automation Candidate,FR-06,None,"1. Search any keyword
+2. Enter Min price 2000 and Max price 500
+3. Apply filter",Validation message 'Minimum price cannot exceed maximum'; results do not change,Fail,Defect: no validation; empty results page shown instead of an error message
+TC-BKD-01,View book detail page,Book Details & Reviews,High,Smoke; Regression; Automation Candidate,FR-07 / AC-12,Book 'Atomic Habits' exists,"1. Search 'Atomic Habits'
+2. Click the book in results","Detail page shows cover, title, author, ISBN, publisher, price, description, stock status and reviews",Pass,As expected
+TC-BKD-02,Out-of-stock book cannot be added to cart,Book Details & Reviews,High,Regression; Negative,FR-07,Book stock is 0,1. Open the detail page of an out-of-stock book,Stock status shows 'Out of Stock' and 'Add to Cart' is disabled,Pass,As expected
+TC-BKD-03,Submit rating and review for a purchased book,Book Details & Reviews,Low,Regression,FR-16,User is logged in and has a delivered order for the book,"1. Open the book detail page
+2. Select 4 stars and write 'Very practical book'
+3. Click 'Submit Review'",Review appears on the page with 4 stars and the user's name; average rating updates,Pass,As expected
+TC-BKD-04,Review blocked for a book not purchased,Book Details & Reviews,Low,Negative,FR-16,User is logged in and has not bought the book,"1. Open the detail page of a book not purchased
+2. Look for the review form",Review form is not available; message says only buyers can review,Pass,As expected
+TC-CRT-01,Add in-stock book to cart,Shopping Cart,High,Smoke; Regression; Automation Candidate,FR-08 / AC-13,Book is in stock; cart is empty,"1. Open a book detail page
+2. Click 'Add to Cart'",Message 'Added to cart' is shown and cart badge changes from 0 to 1,Pass,As expected
+TC-CRT-02,Quantity at boundaries 1 and 10,Shopping Cart,High,Regression; Automation Candidate,FR-08,Book in stock with at least 10 copies,"1. Add book with quantity 1 and check cart
+2. Change quantity to 10 and click Update",Both quantities are accepted and totals are correct,Pass,As expected
+TC-CRT-03,"Quantity outside limits (0, 11, -1, 'abc')",Shopping Cart,High,Regression; Negative; Automation Candidate,FR-08 / AC-14,Book in cart,"1. Set quantity to 0 and Update
+2. Set quantity to 11 and Update
+3. Set quantity to -1, then 'abc', and Update",Each value is rejected with a message; quantity stays at the last valid value,Fail,Defect: quantity 11 is accepted and saved in the cart
+TC-CRT-04,Update quantity recalculates totals,Shopping Cart,High,Regression; Automation Candidate,FR-09 / AC-15,"Cart has 1 book priced 1,200","1. Open the cart
+2. Change quantity from 1 to 3
+3. Click Update","Line total becomes 3,600; subtotal, shipping and total recalculate automatically",Pass,As expected
+TC-CRT-05,Remove item from cart,Shopping Cart,High,Regression; Automation Candidate,FR-09 / AC-16,Cart has 2 different books,"1. Open the cart
+2. Click 'Remove' on one book","Book is removed, badge count drops by one and totals update",Pass,As expected
+TC-CRT-06,Guest cart kept after login,Shopping Cart,Medium,Regression,FR-08 / FR-09,Guest user with 2 books in cart,"1. As a guest add 2 books to the cart
+2. Log in with a valid account
+3. Open the cart",Both books are still in the cart after login,Pass,As expected
+TC-CHK-01,Checkout with saved address and card payment,Checkout & Payment,High,Smoke; Regression; Automation Candidate,FR-10 / AC-17,Logged-in user; cart has 1 book; saved address exists,"1. Open the cart and click 'Proceed to Checkout'
+2. Select saved address and 'Standard Shipping'
+3. Review summary and choose Card
+4. Enter test card 4111 1111 1111 1111, valid expiry and CVV
+5. Click 'Place Order'",Payment succeeds and the user is taken to the order confirmation page,Blocked,Blocked: payment gateway sandbox unavailable in test environment
+TC-CHK-02,Checkout with cash on delivery,Checkout & Payment,High,Smoke; Regression; Automation Candidate,FR-10 / FR-11,Logged-in user; cart has items,"1. Proceed to checkout
+2. Enter a new shipping address
+3. Choose 'Cash on Delivery'
+4. Click 'Place Order'",Order is placed without card payment and confirmation page is shown,Pass,As expected
+TC-CHK-03,Declined card payment,Checkout & Payment,High,Regression; Negative; Automation Candidate,FR-11 / AC-18,Logged-in user; cart has items,"1. Proceed to checkout
+2. Choose Card and enter declined test card 4000 0000 0000 0002
+3. Click 'Place Order'","Message 'Payment declined, please try another method'; no order is created; cart items remain",Blocked,Blocked: payment gateway sandbox unavailable in test environment
+TC-CHK-04,Guest is asked to log in at checkout,Checkout & Payment,High,Regression; Negative,FR-10 / AC-19,Guest user with items in cart,"1. As a guest open the cart
+2. Click 'Proceed to Checkout'",User is redirected to Login/Register; after login the checkout continues with the same cart,Pass,As expected
+TC-CHK-05,Mandatory shipping address fields,Checkout & Payment,Medium,Regression; Negative; Automation Candidate,FR-10,Logged-in user at checkout,"1. Enter a new address leaving City and Phone empty
+2. Click 'Continue'",Field errors for City and Phone; user cannot continue,Pass,As expected
+TC-CHK-06,Session timeout during checkout,Checkout & Payment,Medium,Regression; Negative,FR-10 / NFR-04,Logged-in user at checkout,"1. Stay idle on the checkout page for 31 minutes
+2. Click 'Place Order'",Session expired message; user is asked to log in again; no duplicate or partial order is created,Fail,Defect: after timeout a blank error page is shown instead of redirect to login
+TC-ORD-01,Confirmation page shows unique order number,Order Confirmation & History,High,Smoke; Regression; Automation Candidate,FR-12 / AC-17,Order placed with Cash on Delivery (TC-CHK-02),"1. Place an order
+2. Check the confirmation page
+3. Place a second order and compare","Confirmation page shows order number, items, total and address; each order number is unique",Pass,As expected
+TC-ORD-02,Order confirmation email within 5 minutes,Order Confirmation & History,High,Regression,FR-12,Order just placed,"1. Place an order
+2. Check the registered inbox for 5 minutes",Confirmation email with the same order number and details arrives within 5 minutes,Blocked,Blocked: email service not configured in test environment
+TC-ORD-03,View order history and status,Order Confirmation & History,Medium,Regression; Automation Candidate,FR-13 / AC-20,User has past orders,"1. Log in
+2. Open 'My Orders'","All past orders are listed newest first with date, total and status (Placed, Shipped, Delivered, Cancelled)",Pass,As expected
+TC-ACC-01,Update profile details,Account & Wishlist,Medium,Regression; Automation Candidate,FR-14 / AC-21,User is logged in,"1. Open 'My Account'
+2. Change name to 'Ali Raza Khan'
+3. Click 'Save'",Success message; new name shows in profile and header,Pass,As expected
+TC-ACC-02,Change password with wrong current password,Account & Wishlist,Medium,Regression; Negative,FR-14,User is logged in,"1. Open 'Change Password'
+2. Enter wrong current password and a valid new password
+3. Click 'Save'",Error 'Current password is incorrect'; password not changed,Pass,As expected
+TC-ACC-03,Add and delete a saved address,Account & Wishlist,Low,Regression,FR-14,User is logged in,"1. Open 'Addresses' and add a new address
+2. Delete that address",Address appears after adding and disappears after deleting; it is no longer offered at checkout,Pass,As expected
+TC-ACC-04,Add to wishlist and move to cart,Account & Wishlist,Low,Regression,FR-15 / AC-22,User is logged in,"1. Click 'Add to Wishlist' on a book
+2. Open the wishlist
+3. Click 'Move to Cart'","Book appears in wishlist, then moves to the cart and is removed from the wishlist",Pass,As expected
+TC-NFR-01,Page load and search response time,Non-Functional Checks,Medium,Regression; Automation Candidate,NFR-01,Test environment on 10 Mbps connection,"1. Open homepage, a search results page and a book detail page with browser dev tools open
+2. Record load times for each, 5 times",Pages load within 3 seconds and search results return within 2 seconds,Pass,As expected
+TC-NFR-02,HTTPS on all pages,Non-Functional Checks,High,Regression; Automation Candidate,NFR-03,None,"1. Open the site using http://
+2. Check the URL and certificate on login and checkout pages",Site redirects to https:// and a valid TLS certificate is shown on every page,Pass,As expected
+TC-NFR-03,Responsive layout and cross-browser,Non-Functional Checks,Medium,Regression,NFR-08,None,"1. Open homepage, cart and checkout at 360 px, 768 px and 1920 px
+2. Repeat on Chrome, Firefox, Safari and Edge",Layout adapts with no overlap or horizontal scroll; all key functions work on every browser,Pass,As expected
+TC-NFR-04,Basic accessibility check,Non-Functional Checks,Low,Regression,NFR-07,None,"1. Run a Lighthouse/axe audit on homepage and book detail page
+2. Navigate registration and checkout using only the keyboard","Images have alt text, form fields have labels, contrast passes, all controls reachable by keyboard",Fail,Defect: cover images on search results have no alt text
